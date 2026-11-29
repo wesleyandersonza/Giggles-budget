@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Giggles Budget</title>
-<meta name="theme-color" content="#fbf8f4">
+<meta name="theme-color" content="#ecf5e8">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Giggles">
@@ -19,22 +19,22 @@ img { max-width: 100%; }
 /* Layout: a single phone-width column, a bottom tab bar, and forms that slide up as sheets. */
 :root {
   /* Brand: rainbow wordmark letters and the hedgehog's warm browns */
-  --bg: #fbf8f4;
+  --bg: #ecf5e8;
   --surface: #ffffff;
   --ink: #2b2230;
   --muted: #6f636a;
-  --line: #ece4dc;
+  --line: #dbe6d4;
   --accent: #1e4fa3;
   --accent-ink: #ffffff;
   --pink: #e4127e;
   --good: #1a8a46;
-  --good-soft: #e2f5e9;
+  --good-soft: #d4efdc;
   --sun: #f5c400;
   --sun-soft: #fff4c7;
   --warn: #9a5b00;
   --bad: #c62828;
   --bad-soft: #fde7e5;
-  --field: #f6f1ec;
+  --field: #fffbf2;
   --shade: rgba(43, 34, 48, .45);
   --r1: #e3262b; --r2: #f26a21; --r3: #f5c400; --r4: #1fa64a; --r5: #29a8e0; --r6: #1e4fa3; --r7: #8e2b8f; --r8: #e4127e;
   --display: "Baloo 2", "Trebuchet MS", system-ui, sans-serif;
@@ -196,7 +196,7 @@ p { margin: 0; }
 .field { display: grid; gap: 6px; }
 .field > span { font-weight: 800; font-size: .9rem; }
 .field .hint { font-weight: 600; color: var(--muted); font-size: .82rem; }
-input, select { font: inherit; font-size: 1rem; color: var(--ink); background: var(--field); border: 2px solid transparent; border-radius: 14px; padding: 12px 14px; width: 100%; min-width: 0; }
+input, select { font: inherit; font-size: 1rem; color: var(--ink); background: var(--field); border: 2px solid var(--line); border-radius: 14px; padding: 12px 14px; width: 100%; min-width: 0; }
 input:focus, select:focus { border-color: var(--accent); outline: none; }
 .money { position: relative; }
 .money b { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
