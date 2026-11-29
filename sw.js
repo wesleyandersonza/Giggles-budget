@@ -1,9 +1,9 @@
 // Keeps the budget app working offline. Change VERSION with every release so phones pick up the update.
-const VERSION = "giggles-1.2.1";
+const VERSION = "giggles-1.2.2";
 const FILES = ["./", "index.html", "manifest.webmanifest", "fonts/baloo2-700.woff2", "fonts/nunitosans.woff2",
   "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png"];
 const SCOPE = new URL("./", self.location).pathname;
-// The attendance app lives in its own folder with its own offline helper; leave its requests alone.
+// The old attendance folder only holds a moved notice now (the app has its own repository); leave its requests alone.
 const OTHER_APPS = [SCOPE + "giggles-attendance/"];
 
 self.addEventListener("install", e => {
