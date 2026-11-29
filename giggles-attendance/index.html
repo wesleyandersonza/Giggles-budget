@@ -198,6 +198,20 @@ input, select { font: inherit; font-size: 1rem; color: var(--ink); background: v
 input:focus, select:focus { border-color: var(--accent); outline: none; }
 .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .contact { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto; gap: 6px; align-items: center; }
+.contact .pw { grid-column: 1 / -1; display: flex; gap: 6px; align-items: center; }
+.contact .pw input { flex: 1; }
+.eye { border: 0; background: var(--field); border-radius: 12px; padding: 0 12px; height: 46px; font-weight: 800; font-size: .82rem; color: var(--accent); cursor: pointer; white-space: nowrap; }
+.contact[data-kind="guardian"] { background: var(--bg); border: 1px solid var(--line); border-radius: 16px; padding: 8px; }
+.g-list { grid-column: 1 / -1; display: grid; gap: 6px; border-top: 1px solid var(--line); padding-top: 10px; margin-top: 6px; }
+.g-list a { font-weight: 700; text-decoration: none; }
+.g-row { display: grid; gap: 2px; font-size: .85rem; }
+.g-row .g-name { font-weight: 800; }
+.g-pw { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; color: var(--muted); }
+.secret { font-weight: 800; color: var(--ink); letter-spacing: .12em; }
+.secret.shown { letter-spacing: .02em; background: var(--sun-soft); color: var(--warn); border-radius: 8px; padding: 1px 8px; animation: rise .3s var(--ease); }
+.reveal { border: 0; background: var(--field); border-radius: 999px; padding: 3px 12px; font-weight: 800; font-size: .78rem; color: var(--accent); cursor: pointer; }
+#pw-sheet { z-index: 35; }
+#pw-sheet .sheet { justify-items: center; text-align: center; }
 .contact .x { border: 0; background: var(--field); width: 36px; height: 36px; border-radius: 50%; cursor: pointer; color: var(--bad); font-size: 1.1rem; }
 .sub-title { font-weight: 800; font-size: .9rem; display: flex; justify-content: space-between; align-items: center; }
 .link-btn { border: 0; background: none; color: var(--accent); font-weight: 800; cursor: pointer; padding: 4px 0; font-size: .9rem; }
@@ -425,6 +439,24 @@ h3.sec { font-size: 1.15rem; }
       </div>
     </div>
   </form>
+</div>
+
+<!-- PASSWORD PIN SHEET -->
+<div class="shade" id="pw-sheet" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pw-title">
+    <div class="grip" aria-hidden="true"></div>
+    <h2 id="pw-title">Enter the password PIN</h2>
+    <p class="muted" style="font-size:.9rem;max-width:30ch">Collection passwords are hidden. Enter the PIN to see them for 2 minutes.</p>
+    <p class="msg" id="pw-msg" style="min-height:1.4em;font-weight:700;color:var(--muted)"></p>
+    <div class="dots" id="pw-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="keypad" id="pw-keypad">
+      <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button>
+      <button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button>
+      <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button>
+      <span></span><button type="button" data-k="0">0</button><button type="button" class="plain" data-k="del" aria-label="Delete">Delete</button>
+    </div>
+    <button class="btn light" type="button" id="pw-cancel">Cancel</button>
+  </div>
 </div>
 
 <!-- SETTINGS SHEET -->
@@ -744,7 +776,7 @@ h3.sec { font-size: 1.15rem; }
     });
     document.body.style.overflow = "";
   }
-  document.querySelectorAll(".shade").forEach(s => s.addEventListener("click", ev => { if (ev.target === s || ev.target.closest("[data-close]")) closeSheets(); }));
+  document.querySelectorAll(".shade:not(#pw-sheet)").forEach(s => s.addEventListener("click", ev => { if (ev.target === s || ev.target.closest("[data-close]")) closeSheets(); }));
   document.addEventListener("keydown", ev => { if (ev.key === "Escape") closeSheets(); });
 
   // ----- register -----
@@ -775,7 +807,8 @@ h3.sec { font-size: 1.15rem; }
       return '<div class="item" role="button" tabindex="0" data-edit="' + esc(c.id) + '">' +
         '<div><div class="name">' + esc(childName(c)) + '</div><div class="meta">' + (c.birthday ? esc(ageText(c.birthday)) + " · born " + esc(shortDate(c.birthday)) + " " + parts(c.birthday).y : "No birthday added") + "</div>" +
         (p1 && p1.name ? '<div class="meta">' + esc(p1.name) + (p1.phone ? " · " + phoneLink(p1.phone) : "") + "</div>" : "") + "</div>" +
-        '<span class="pill ' + (c.enrolment === "Aftercare" ? "aftercare" : "school") + '">' + esc(c.enrolment || "School") + "</span></div>";
+        '<span class="pill ' + (c.enrolment === "Aftercare" ? "aftercare" : "school") + '">' + esc(c.enrolment || "School") + "</span>" +
+        guardianList(c) + "</div>";
     }).join("") : '<div class="empty"><strong>No children registered yet</strong>Tap "Register a child" to add the first one. They will then appear in the daily register.</div>';
     $("staff-list").innerHTML = state.staff.map(s =>
       '<div class="item" style="cursor:default"><div class="name">' + esc(s.name) + "</div>" +
@@ -783,6 +816,18 @@ h3.sec { font-size: 1.15rem; }
         ? '<div style="display:flex;gap:6px"><button class="mini" type="button" style="color:#fff;background:var(--bad)" data-staff-del-yes="' + esc(s.id) + '">Remove</button><button class="mini" type="button" data-staff-del-no>Keep</button></div>'
         : '<button class="mini" type="button" style="color:var(--bad)" data-staff-del="' + esc(s.id) + '">Remove</button>') + "</div>").join("") ||
       '<div class="empty"><strong>No staff yet</strong>Add a staff member above.</div>';
+  }
+  function guardianList(c) {
+    const gs = (c.guardians || []).filter(g => g.name || g.phone);
+    if (!gs.length) return "";
+    const shown = pwOpen() && shownPw.has(c.id);
+    return '<div class="g-list" data-stop><div class="meta" style="font-weight:800">Verified guardians</div>' + gs.map(g =>
+      '<div class="g-row"><span><span class="g-name">' + esc(g.name || "Guardian") + "</span>" + (g.phone ? " · " + phoneLink(g.phone) : "") + "</span>" +
+      '<span class="g-pw">Password: ' + (g.password
+        ? (shown ? '<span class="secret shown">' + esc(g.password) + "</span>" : '<span class="secret" aria-label="hidden">••••••</span>')
+        : "<span>none set</span>") + "</span></div>").join("") +
+      (gs.some(g => g.password) ? '<button type="button" class="reveal" style="justify-self:start" data-reveal="' + esc(c.id) + '">' + (shown ? "Hide passwords" : "Show passwords") + "</button>" : "") +
+      "</div>";
   }
   let confirmStaff = null;
   $("staff-add").addEventListener("submit", ev => {
@@ -804,11 +849,75 @@ h3.sec { font-size: 1.15rem; }
     return '<div class="contact" data-kind="' + kind + '">' +
       '<input placeholder="' + (kind === "parent" ? "Parent's name" : "Guardian's name") + '" value="' + esc(c.name || "") + '" data-f="name" maxlength="80" aria-label="Name">' +
       '<input type="tel" inputmode="tel" placeholder="Contact number" value="' + esc(c.phone || "") + '" data-f="phone" maxlength="20" aria-label="Contact number">' +
-      (removable ? '<button type="button" class="x" data-remove-row aria-label="Remove">×</button>' : "<span></span>") + "</div>";
+      (removable ? '<button type="button" class="x" data-remove-row aria-label="Remove">×</button>' : "<span></span>") +
+      (kind === "guardian" ? '<div class="pw"><input type="password" autocomplete="new-password" placeholder="Collection password" value="' + esc(c.password || "") + '" data-f="password" maxlength="60" aria-label="Collection password"><button type="button" class="eye" data-eye>Show</button></div>' : "") +
+      "</div>";
   }
   function readContacts(id) {
-    return [...$(id).querySelectorAll(".contact")].map(r => ({ name: r.querySelector('[data-f="name"]').value.trim(), phone: r.querySelector('[data-f="phone"]').value.trim() })).filter(c => c.name || c.phone);
+    return [...$(id).querySelectorAll(".contact")].map(r => {
+      const o = { name: r.querySelector('[data-f="name"]').value.trim(), phone: r.querySelector('[data-f="phone"]').value.trim() };
+      const pw = r.querySelector('[data-f="password"]');
+      if (pw) o.password = pw.value.trim();
+      return o;
+    }).filter(c => c.name || c.phone || c.password);
   }
+  // ----- collection passwords: hidden until the password PIN is entered -----
+  const PW_PIN = "1722";
+  const PW_OPEN_MS = 2 * 60 * 1000;
+  let pwUntil = 0, pwEntry = "", pwCallback = null, pwTimer = null;
+  const shownPw = new Set();
+  function pwOpen() { return Date.now() < pwUntil; }
+  function hideAllPasswords() {
+    pwUntil = 0; shownPw.clear();
+    document.querySelectorAll('[data-f="password"]').forEach(i => { i.type = "password"; });
+    document.querySelectorAll("[data-eye]").forEach(b => { b.textContent = "Show"; });
+    renderRegister();
+  }
+  function requestPw(cb) {
+    if (pwOpen()) { cb(); return; }
+    pwCallback = cb; pwEntry = ""; paintPw(); $("pw-msg").textContent = ""; $("pw-msg").style.color = "";
+    $("pw-sheet").hidden = false;
+  }
+  function closePw() {
+    const sh = $("pw-sheet");
+    if (sh.hidden) return;
+    if (reduceMotion) { sh.hidden = true; return; }
+    sh.classList.add("closing");
+    setTimeout(() => { sh.hidden = true; sh.classList.remove("closing"); }, 260);
+  }
+  function paintPw() { [...$("pw-dots").children].forEach((d, i) => d.classList.toggle("on", i < pwEntry.length)); }
+  function pwPress(k) {
+    if (k === "del") { pwEntry = pwEntry.slice(0, -1); paintPw(); return; }
+    if (pwEntry.length >= 4) return;
+    pwEntry += k; paintPw();
+    if (pwEntry.length < 4) return;
+    if (pwEntry === PW_PIN) {
+      pwUntil = Date.now() + PW_OPEN_MS;
+      clearTimeout(pwTimer); pwTimer = setTimeout(hideAllPasswords, PW_OPEN_MS);
+      const cb = pwCallback; pwCallback = null;
+      closePw(); if (cb) cb();
+      return;
+    }
+    setTimeout(() => {
+      const d = $("pw-dots"); d.classList.remove("shake"); void d.offsetWidth; d.classList.add("shake");
+      pwEntry = ""; paintPw(); $("pw-msg").textContent = "That PIN is not right. Try again."; $("pw-msg").style.color = "var(--bad)";
+    }, 160);
+  }
+  $("pw-keypad").addEventListener("click", ev => { const b = ev.target.closest("[data-k]"); if (b) pwPress(b.dataset.k); });
+  $("pw-cancel").addEventListener("click", () => { pwCallback = null; closePw(); });
+  $("pw-sheet").addEventListener("click", ev => { if (ev.target === $("pw-sheet")) { pwCallback = null; closePw(); } });
+  document.addEventListener("keydown", ev => {
+    if ($("pw-sheet").hidden) return;
+    if (/^[0-9]$/.test(ev.key)) { ev.preventDefault(); pwPress(ev.key); }
+    else if (ev.key === "Backspace") { ev.preventDefault(); pwPress("del"); }
+  });
+  $("child-form").addEventListener("click", ev => {
+    const eye = ev.target.closest("[data-eye]"); if (!eye) return;
+    const input = eye.parentElement.querySelector("input");
+    if (input.type === "text") { input.type = "password"; eye.textContent = "Show"; return; }
+    requestPw(() => { input.type = "text"; eye.textContent = "Hide"; });
+  });
+
   function syncParentBtn() { $("add-parent").hidden = $("parents").querySelectorAll(".contact").length >= 2; }
   $("add-parent").addEventListener("click", () => { $("parents").insertAdjacentHTML("beforeend", contactRow("parent", {}, true)); syncParentBtn(); $("parents").lastElementChild.querySelector("input").focus(); });
   $("add-guardian").addEventListener("click", () => { $("guardians").insertAdjacentHTML("beforeend", contactRow("guardian", {}, true)); $("guardians").lastElementChild.querySelector("input").focus(); });
@@ -833,6 +942,13 @@ h3.sec { font-size: 1.15rem; }
   }
   $("add-child").addEventListener("click", () => openChild(null));
   $("child-list").addEventListener("click", ev => {
+    const rv = ev.target.closest("[data-reveal]");
+    if (rv) {
+      const id = rv.dataset.reveal;
+      if (pwOpen() && shownPw.has(id)) { shownPw.delete(id); renderRegister(); return; }
+      requestPw(() => { shownPw.add(id); renderRegister(); });
+      return;
+    }
     if (ev.target.closest("[data-stop]")) return;
     const it = ev.target.closest("[data-edit]"); if (it) openChild(state.children.find(c => c.id === it.dataset.edit));
   });
@@ -1020,6 +1136,7 @@ h3.sec { font-size: 1.15rem; }
   const lock = $("lock"), dots = $("dots"), lockMsg = $("lock-msg");
   function paintDots() { [...dots.children].forEach((d, i) => d.classList.toggle("on", i < entry.length)); }
   function showLock() {
+    hideAllPasswords();
     locked = true; entry = ""; paintDots(); dots.classList.remove("ok");
     lockMsg.textContent = "Enter your PIN"; lockMsg.classList.remove("err");
     closeSheetsNow(); lock.classList.remove("leaving"); lock.hidden = false; $("app").setAttribute("aria-hidden", "true");
