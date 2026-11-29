@@ -1,5 +1,5 @@
 // Keeps the attendance app working offline. Change VERSION with every release so phones pick up the update.
-const VERSION = "giggles-attendance-1.1.0";
+const VERSION = "giggles-attendance-1.2.0";
 const FILES = ["./", "index.html", "manifest.webmanifest", "fonts/baloo2-700.woff2", "fonts/nunitosans.woff2",
   "icons/hedgehog.webp", "icons/wordmark.webp", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png"];
 const SCOPE = new URL("./", self.location).pathname;
